@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf8f2">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>万物皆可送 · 礼物动画工坊</title>
+<link rel="stylesheet" href="src/style.css">
+<link rel="stylesheet" href="src/live.css">
+</head>
+<body>
+<header>
+  <div class="mast">
+    <div class="brand"><svg viewBox="0 0 50 46" width="44" height="42" aria-hidden="true">
+      <g transform="rotate(-10 24 24)">
+        <path stroke="#e43d30" stroke-width="4.6" fill="none" d="M25 15C5 16 9 -4 20 5L25 15C44 15 42 -4 31 5Z"/>
+        <rect x="4" y="13" width="42" height="10" rx="3.4" fill="#ff5642"/>
+        <path fill="#df3325" d="M7 25h36v13a5 5 0 0 1-5 5H12a5 5 0 0 1-5-5Z"/>
+        <path d="M22 13h6v30h-6z" fill="#ffe195"/>
+      </g>
+      <path fill="#e5a42b" d="M44 0q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6"/>
+    </svg><div><h1>万物皆可送</h1><div class="latin">GIFT EXPRESS</div></div></div>
+    <nav>
+      <button id="real" title="真人视频"><i data-i="spark"></i>真人视频</button>
+      <button id="prompt" title="根据当前设定生成写实视频提示词"><i data-i="edit"></i>写实提示词</button>
+      <button id="load" title="导入本地方案"><i data-i="open"></i>打开方案</button>
+      <button id="save"><i data-i="save"></i>保存方案</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="preview">
+    <section class="player" id="player" aria-label="动画预览">
+      <canvas id="screen" width="720" height="960" aria-label="送礼动画"></canvas>
+      <div id="loading" role="status">正在布置圣诞小镇…</div>
+      <div class="controls">
+        <button id="play" title="播放" aria-label="播放"><i data-i="play"></i></button>
+        <span id="time">0:00</span>
+        <input type="range" aria-label="预览进度" id="seek" min="0" max="12" value="0" step=".001">
+        <span id="total">0:12</span>
+        <button id="sound" title="静音" aria-label="静音"><i data-i="sound"></i></button>
+        <button id="full" title="全屏" aria-label="全屏"><i data-i="full"></i></button>
+      </div>
+    </section>
+    <div class="filmTools">
+      <div class="segments small" id="ratios" aria-label="画幅">
+        <button data-value="3:4"><i class="shape"></i>3:4</button>
+        <button data-value="9:16"><i class="shape slim"></i>9:16</button>
+        <button data-value="4:3"><i class="shape wide"></i>4:3</button>
+      </div>
+      <button id="still"><i data-i="camera"></i>保存当前帧</button>
+    </div>
+  </div>
+  <section class="paper">
+    <div class="row"><h2>定制送礼动画</h2>
+      <div id="modes" class="segments">
+        <button data-value="single">单件 <small>12s</small></button>
+        <button data-value="multi">四连送 <small>26s</small></button>
+      </div>
+    </div>
+    <div id="ideas" class="ideas">
+      <button data-preset="santa"><i data-i="tree"></i>圣诞四连送</button>
+      <button data-preset="dad"><i data-i="car"></i>爸爸送跑车</button>
+      <button data-preset="mom"><i data-i="heart"></i>妈妈送男友</button>
+    </div>
+    <div class="couple">
+      <button class="person" id="a"><span class="face"><img alt=""><i data-i="edit"></i></span>
+        <span class="identity"><small>送礼人</small><b></b></span><i data-i="right"></i></button>
+      <button id="swap" aria-label="互换送礼人和收礼人" title="互换角色"><i data-i="swap"></i></button>
+      <button class="person" id="b"><span class="face"><img alt=""><i data-i="edit"></i></span>
+        <span class="identity"><small>收礼人</small><b></b></span><i data-i="right"></i></button>
+    </div>
+    <div class="row sectionHead"><h3>送什么</h3>
+      <button id="rename"><span id="current"></span><i data-i="edit"></i></button>
+    </div>
+    <div id="slots" hidden></div>
+    <div id="choices" class="choices" aria-label="选择礼物"></div>
+    <div class="row sectionHead"><label for="message"><h3>祝福语</h3></label>
+      <label class="check"><input id="captions" type="checkbox" checked>显示画面文字</label>
+    </div>
+    <div class="textLine"><i data-i="mail"></i><input id="message" placeholder="写句祝福，留空就不显示" maxlength="28" autocomplete="off"><small id="count"></small></div>
+    <div class="actions">
+      <button id="restart"><i data-i="playcircle"></i>从头预览</button>
+      <button id="export" class="primary"><i data-i="download"></i>导出 3D</button><button id="realMain"><i data-i="spark"></i>真人视频</button>
+    </div>
+    <div class="foot"><i data-i="lock"></i><span>3D 渲染及实拍剪辑可离线使用</span><span id="spec"></span></div>
+  </section>
+</main>
+<dialog id="live" aria-labelledby="realTitle">
+  <div class="row"><h2 id="realTitle">真人视频</h2><button data-close aria-label="关闭"><i data-i="close"></i></button></div>
+  <div id="realName"></div>
+  <div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:6px"><button data-close id="changeStory" style="width:auto;height:auto;padding:6px 10px;background:#f2f0e8;color:#154535">修改人物和礼物</button><button id="demoLive" hidden>播放实拍剪辑示例</button></div>
+  <div class="segments" id="switchLive"><button id="tabCloud">AI 写实生成</button><button id="tabCut">导入实拍剪辑</button></div>
+  <section id="cloud">
+    <div class="row liveIntro"><b id="realSpec"></b><select id="quality" aria-label="生成清晰度"><option>720P</option><option>1080P</option></select></div>
+    <p id="realDesc">将画面描述与勾选的参考图交给万相。角色和物品的还原程度取决于模型，主界面显示的是 3D 预演。</p>
+    <div id="refs"></div>
+    <label for="realText">分镜与声音</label>
+    <textarea id="realText" maxlength="4000" spellcheck="false"></textarea>
+    <div class="row"><button id="resetLive">按当前设定重写</button><button id="saveScript">保存分镜 TXT</button></div>
+    <p id="staticNote">要在这里生成视频，请先保存方案，双击项目里的「双击启动真人版.cmd」，再在打开的页面载入方案。也可在「导入实拍剪辑」里离线制作。</p>
+    <div id="apiForm" hidden>
+      <div class="apiFields"><label>北京地域 API Key<input type="password" id="wanKey" autocomplete="off" placeholder="仅在当前页使用"></label><label>业务空间 ID（选填）<input id="wanSpace" autocomplete="off" placeholder="llm-…"></label></div>
+      <label class="check"><input type="checkbox" id="allowCloud">我同意将上方文字和选中的授权图片发给阿里云百炼，按账户费率计费。</label>
+      <button id="sendLive" class="primary apply" disabled>提交生成</button>
+      <details id="recovery"><summary>凭任务编号取回成片</summary><div class="row"><input id="jobId" placeholder="任务编号" autocomplete="off"><button id="fetchJob">查询</button></div></details>
+    </div>
+  </section>
+  <section id="cut" hidden>
+    <p>每镜选一段本地视频，设置起点和取景中心。自动适配时长，使用主页的名字、祝福、字幕开关和配乐设置。原片声音会被替换，演员和物品来自你选的视频。</p>
+    <div id="shots"></div>
+    <button class="primary apply" id="cutExport">合成实拍 MP4</button>
+    <progress id="cutProgress" max="1" hidden></progress><button id="cutCancel" hidden>取消合成</button>
+  </section>
+  <p id="liveMsg" role="status" hidden></p>
+  <div id="liveOutput" hidden><b id="liveCaption"></b><video playsinline controls></video><a class="primary apply" download>保存视频</a></div>
+</dialog>
+<dialog id="choosePerson">
+  <div class="row"><h2 id="who"></h2><button data-close aria-label="关闭"><i data-i="close"></i></button></div>
+  <div class="tiles" id="people"></div>
+  <div id="faceActions" class="miniActions"><button id="addFace"><i data-i="image"></i>上传头像</button><button id="editFace">重新裁切</button><button id="clearFace">移除头像</button></div>
+  <label for="nickname">显示名称</label><input id="nickname" maxlength="14" autocomplete="off" placeholder="输入称呼或昵称">
+  <p>可选择任意造型搭配照片。只使用自己有权使用的图片。</p>
+  <button class="primary apply" id="setPerson">使用这个角色</button>
+</dialog>
+<dialog id="editGift">
+  <div class="row"><h2 id="editTitle">自定义礼物</h2><button data-close aria-label="关闭"><i data-i="close"></i></button></div>
+  <div id="giftImg"><img alt="礼物预览"></div>
+  <div class="miniActions"><button id="pic"><i data-i="image"></i>上传图片</button><button id="model"><i data-i="cube"></i>导入 GLB</button><button id="plain">仅文字</button></div>
+  <div class="miniActions"><button id="rotate" hidden>旋转模型 45°</button><button id="portraitGift" hidden>换人物头像</button><button id="noPortrait" hidden>恢复默认脸</button></div><label for="giftName">礼物名称</label><input id="giftName" maxlength="20" autocomplete="off" placeholder="例如，一整年的奶茶">
+  <p id="tip"></p>
+  <button class="primary apply" id="setGift">使用这件礼物</button>
+</dialog>
+<dialog id="textDialog">
+  <div class="row"><h2>写实视频提示词</h2><button data-close aria-label="关闭"><i data-i="close"></i></button></div>
+  <p>已按当前角色和镜头编写。复制后可在视频生成工具中使用，照片需自行添加。发送前请检查昵称和祝福语。</p>
+  <textarea readonly id="text"></textarea>
+  <button class="primary apply" id="copy">复制提示词</button>
+</dialog>
+<dialog id="encoding">
+  <h2 id="status">正在导出视频</h2><progress id="bar" max="1" value="0"></progress>
+  <p id="detail"></p>
+  <button class="apply" id="cancel">取消导出</button>
+</dialog>
+<dialog id="ready">
+  <div class="row"><h2>视频已生成</h2><button data-close aria-label="关闭"><i data-i="close"></i></button></div>
+  <video controls playsinline></video>
+  <p>已请求浏览器下载。如果没有自动保存，请用下面的按钮。</p>
+  <a id="again" class="primary apply" download>保存到本机</a>
+</dialog>
+<input type="file" hidden id="local" accept=".json,application/json">
+<input type="file" hidden id="photo" accept="image/jpeg,image/png,image/webp">
+<input type="file" hidden id="glb" accept=".glb,model/gltf-binary">
+<div id="toast" role="status" hidden></div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/mp4-muxer.js"></script>
+<script src="src/cast.js"></script>
+<script src="src/gifts.js"></script>
+<script src="src/fleet.js"></script>
+<script src="src/room.js"></script>
+<script src="src/winter.js"></script>
+<script src="src/overlay.js"></script>
+<script src="src/glb.js"></script>
+<script src="src/director.js"></script>
+<script src="src/crop.js"></script>
+<script src="src/score.js"></script>
+<script src="src/audio-data.js"></script>
+<script src="src/av.js"></script>
+<script src="src/prompts.js"></script>
+<script src="src/live.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

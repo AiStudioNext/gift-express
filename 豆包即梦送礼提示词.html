@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>万物皆可送 · 真人视频提示词</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf6ec;color:#272923;font:16px/1.6 "Microsoft YaHei",system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:38px 24px}
+header,.row,.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:28px}header span{color:#a63022;font-weight:700;letter-spacing:.12em;font-size:13px}
+h1,h2,p{margin:0}h1{font-size:clamp(29px,5vw,44px);letter-spacing:-.04em}h2{font-size:20px}p,small{color:#646358;font-size:14px}svg{width:112px;transform:rotate(8deg)}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid #dad7ca;border-radius:10px;padding:10px 12px;background:#fffefa;min-width:0}
+button{cursor:pointer;font-weight:600;font-size:15px}button:hover{border-color:#a63022}button[aria-pressed=true],button.primary{background:#a53122;color:white;border-color:#a53122}
+input,select,textarea{width:100%;margin-top:5px}label{display:block;font-size:14px;font-weight:650;min-width:0}input,select{font-size:16px;font-weight:400}textarea{resize:vertical;line-height:1.9;padding:17px;min-height:290px;background:#fcfbf5;font-size:17px}
+section{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;margin:22px 0}
+article{background:white;border:1px solid #e7e3d7;border-radius:20px;padding:24px;box-shadow:0 8px 20px #543d1e05}
+article>label,article>.row,.actions{margin-top:16px}.row>label{flex:1}.actions{gap:10px}#result{min-height:26px;color:#277052;margin-top:10px}
+#presets{gap:8px}#presets button{padding:9px 13px}.out{display:flex;flex-direction:column}.out textarea{flex-grow:1}#note{margin:7px 0 8px}
+@media(max-width:780px){section{grid-template-columns:1fr}main{padding:24px 16px}svg{display:none}article{padding:17px}textarea{font-size:16px;min-height:350px}#presets button{font-size:14px;padding:8px 10px}}
+</style>
+<main>
+<header><div><span>万物皆可送　/　真人短片</span><h1>这次，送点什么？</h1>
+<p>选一个镜头，改好人物，复制到豆包或即梦的视频生成框。这里离线写词，无需密钥。</p></div>
+<svg viewBox="0 0 120 115" aria-hidden="true"><path d="M58 42C-8 28 38-17 58 42C82-12 121 26 58 42" fill="none" stroke="#a53122" stroke-width="9"/><path d="M15 49h90v59H15z" fill="#eeb84c"/><path d="M9 36h102v23H9z" fill="#ffcf65"/><path d="M51 36h18v72H51z" fill="#b93221"/><path d="M15 59h90v4H15z" fill="#3d1d131c"/></svg></header>
+<nav id="presets" class="row" aria-label="镜头预设"></nav>
+<section><article>
+<h2>人物和礼物</h2>
+<label>送礼人 A<input id="sender" maxlength="60"></label>
+<label>收礼人 B<input id="receiver" maxlength="60"></label>
+<label id="giftLabel"><span>礼物</span><input id="gift" maxlength="60"></label>
+<div class="row">
+<label>时长<select id="duration"><option value="5">5 秒</option><option value="6">6 秒</option><option value="7">7 秒</option><option value="8">8 秒</option><option value="10">10 秒</option></select></label>
+<label>竖屏比例<select id="ratio"><option>9:16</option><option>3:4</option></select></label></div>
+<label>视角<select id="pov"><option value="external">旁观者拍摄，B 出镜</option><option value="first">B 的第一视角，只露手</option></select></label>
+<p style="margin-top:16px">按平台可选项设置时长和画幅。改人物请写外貌和衣着。换成不同类型的礼物，请选相应镜头。</p>
+</article>
+<article class="out">
+<h2 id="heading"></h2><p id="note"></p>
+<textarea id="prompt" spellcheck="false" aria-label="可编辑的完整提示词"></textarea>
+<div class="actions"><button class="primary" id="copy">复制这一条</button><button id="save">保存这一条 TXT</button><button id="all">下载全部原始预设</button></div>
+<p role="status" id="result"></p>
+<small>可直接改写上面的文字。更换镜头或参数会重新生成提示词，先保存手改内容。</small>
+</article></section>
+<p>每次生成一段，提交前核对本次用量。做圣诞四连送时，依次用前四条。把下载的视频放进「万物皆可送」的「真人视频 → 导入实拍剪辑」。希望保留对白或环境声时，直接保留平台成片或用支持原声的剪辑工具。</p>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const santa='戴圆眼镜、留蓬松白胡子、穿暗红丝绒大衣的圣诞老人';
+const adult='穿墨绿毛衣的年轻成年人';
+const scenes=[
+ {title:'01　真飞机进客厅',a:santa,b:adult,g:'白色私人飞机',sec:8,hint:'适合飞机。小模型和真机要同时出现在画面里。',make:(a,b,g)=>'圣诞夜，壁炉旁低机位。'+b+'在画面左下举着一架掌心大的飞机模型。低沉的引擎声突然靠近，圣诞树上的小铃铛开始抖动。镜头顺势抬起，正对面一整面红色包装纸从中间被撑开，一架机头系着巨大红蝴蝶结的全尺寸'+g+'缓缓探进客厅，纸带搭在机鼻上，停稳。'+a+'在驾驶舱里一本正经地挥手。前景的小飞机还在原处，和真机同时入画。'},
+ {title:'02　屋顶吊跑车',a:santa,b:'穿米色羽绒服的成年女儿',g:'银白色双门跑车',sec:7,hint:'适合车辆。让车从第一帧就悬在半空。',make:(a,b,g)=>'雪夜，从相邻露台拍向开阔的平屋顶。'+b+'在近处栏杆边抬头。第一帧就看见一架红色直升机用四条紧绷的吊索吊着一辆真'+g+'，车顶扎着巨大的红蝴蝶结。镜头跟着车身向下，旋翼吹开浮雪，四轮压进薄雪，悬架轻弹一下，吊索随即松弛。'+a+'站在远离落点的屋顶另一端，像刚送完一单快递一样平静地挥手。保留旋翼声和落地的闷响。'},
+ {title:'03　取款机当礼物',a:santa,b:adult,g:'深蓝色取款机',sec:6,hint:'适合取款机。固定机位，留出地毯让纸钞落下。',make:(a,b,g)=>'暖黄壁炉旁，固定中广角，木地板和地毯完整入画。'+a+'正吃力地把一台绑着红缎带的'+g+'用两轮小推车推到圣诞树旁，重重放稳。机器嘀一声，出钞口连续喷出金色节日道具钞，纸片翻滚着撒满地毯。'+b+'伸手接住几张。镜头末尾送礼人若无其事地扶正机器上的蝴蝶结。'},
+ {title:'04　雪橇送显卡',a:santa,b:adult,g:'透明展示盒里的三风扇显卡',sec:7,first:true,hint:'适合手持物件。用第一视角突出递到手上的瞬间。',make:(a,b,g)=>'路灯下的雪夜街头，驯鹿雪橇在镜头前刚好停稳。'+a+'坐在雪橇上，俯身把'+g+'递给'+b+'。接礼物的双手从画面下方托稳，送礼人这才松手。礼物留在前景下沿，视线抬起，雪橇伴着铃声沿空旷雪道滑走，轻轻跃过屋檐，扬起细雪。'},
+ {title:'爸爸送你车',a:'穿藏青夹克、鬓角微白的中国爸爸',b:'穿浅灰卫衣的成年儿子',g:'红色双门跑车',sec:5,hint:'适合车辆。把同款玩具和实车放在同一条视线上。',make:(a,b,g)=>'傍晚的住宅车库门口。近景，'+b+'手心托着一辆迷你玩具车。'+a+'站在旁边，憋着笑按下钥匙。镜头越过玩具车向上抬，车库卷帘门已经升到一半，门后赫然停着一辆同款、真实尺寸的'+g+'，车头系着夸张的白色蝴蝶结。车灯闪两下，'+a+'淡定地指了指车。玩具始终留在手里，两个尺寸同时可见。'},
+ {title:'妈妈送你男朋友',a:'穿酒红针织衫、头发挽起的中国妈妈',b:'穿米白毛衣的成年女儿',g:'穿深灰大衣、捧着一束郁金香的年轻成年男友',sec:5,hint:'适合人物惊喜。让来客从道具后主动走出。',make:(a,b,g)=>'家里客厅，暖黄吊灯，固定中景。'+b+'面前有一只比人还高、扎着粉色蝴蝶结的空心礼物纸框。'+a+'笑着把纸框往旁边一拉，露出早已站在后面的'+g+'。来客有点害羞，主动上前半步把花递过来。'+a+'悄悄从旁边探头，比了个大拇指。停在三人笑场的一刻。'},
+ {title:'任意小礼物',a:'穿米色风衣的小林',b:'穿浅蓝衬衣的阿宁',g:'一台银色复古相机',sec:5,hint:'适合手里拿得下的礼物。',make:(a,b,g)=>'窗边木桌旁，镜头从一只系着红丝带的礼盒开始。'+a+'把盒盖朝镜头外掀起，里面的'+g+'清晰可见。'+b+'伸手取出礼物，好奇地翻看。送礼人在旁边忍不住笑了。让光落在礼物的材质和细节上。'},
+ {title:'任意大礼物',a:'穿米色风衣的小林',b:'穿浅蓝衬衣的阿宁',g:'一架黑色三角钢琴',sec:6,hint:'适合无法装进盒子的大件物品或场景。',make:(a,b,g)=>'宽阔的展厅，'+b+'拉住垂到手边的一截红色丝带。'+a+'轻轻一扯另一端，身后的落地红幕向两侧滑开，露出'+g+'，上面系着同色巨型蝴蝶结。镜头缓慢后退，展示礼物全貌和人物的真实大小关系。送礼人像服务生一样微微鞠躬。'}
+];
+function compose(s,a=s.a,b=s.b,g=s.g,sec=s.sec,ratio='9:16',first=!!s.first){
+ const camera=first?'从收礼人（'+b+'）眼睛的位置拍，只拍到自己的手和袖口，送礼人看向镜头。':'从旁边拍，保留收礼人的侧脸和反应。';
+ let action=s.make('送礼人',first?'我':'收礼人',g).replace('我手心','我的手心').replace('收礼人手心','收礼人的手心');
+ if(first) action=action.replace('我在近处栏杆边抬头','我扶着栏杆抬起视线').replace('停在三人笑场的一刻','最后镜头因我的笑声轻轻晃动');
+ return '生成一条'+sec+'秒、'+ratio+'竖屏的真人喜剧短视频。送礼人是'+a+'，收礼人是'+b+'。'+camera+'\n\n'+action+'\n\n像家人用手机随手拍到的，一镜到底，自然曝光，皮肤和衣料保留真实纹理，物体有重量和接触阴影。最后半秒留给反应。只留现场声，不加字幕、旁白或配乐，避免卡通感和物体变形。';
+}
+let index=0;
+function refresh(){
+ const s=scenes[index], field=(name,d)=>el(name).value.trim()||d;
+ el('prompt').value=compose(s,field('sender',s.a),field('receiver',s.b),field('gift',s.g),el('duration').value,el('ratio').value,el('pov').value==='first');
+ el('result').textContent='';
+}
+function choose(i){
+ index=i;
+ const s=scenes[i];
+ el('sender').value=s.a;el('receiver').value=s.b;el('gift').value=s.g;
+ el('duration').value=s.sec;el('pov').value=s.first?'first':'external';
+ el('giftLabel').firstElementChild.textContent=i===5?'惊喜来客和手中的花':'礼物';
+ el('heading').textContent=s.title;el('note').textContent=s.hint;
+ Array.from(el('presets').children).forEach((node,j)=>node.setAttribute('aria-pressed',String(i===j)));
+ refresh();
+}
+scenes.forEach((s,i)=>{const btn=document.createElement('button');btn.textContent=s.title;btn.onclick=()=>choose(i);el('presets').appendChild(btn)});
+document.querySelectorAll('input,select').forEach(node=>node.addEventListener('input',refresh));
+el('prompt').oninput=()=>el('result').textContent='';
+el('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(el('prompt').value);el('result').textContent='已复制，直接粘贴到视频生成框。'}
+ catch{el('prompt').select();el('result').textContent='已选中，请按 Ctrl+C 或长按复制。'}
+};
+function download(name,content){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',content],{type:'text/plain;charset=utf-8'}));a.download=name+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+el('save').onclick=()=>download(scenes[index].title,el('prompt').value);
+el('all').onclick=()=>download('万物皆可送-八组真人提示词',scenes.map(s=>s.title+'\n\n'+compose(s)).join('\n\n————————\n\n'));
+choose(4);
+</script>
+</html>
